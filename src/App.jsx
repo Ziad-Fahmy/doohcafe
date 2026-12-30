@@ -1,45 +1,45 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 /* ---------------- Data ---------------- */
 const CATEGORIES = [
   {
-    id: 'hot', name: 'حار', countLabel: '6 مشروبات', paneColor: '#EEC381', baseWeight: 1.28,
+    id: 'hot', name: 'حار', countLabel: '6 مشروبات', paneColor: '#F2C96B', baseWeight: 1.28,
     items: [
-      { id: 'cappuccino', name: 'كابتشينو', desc: 'إسبريسو محمّص بعناية مع حليب مبخّر ورغوة مخملية غنية', cal: '140', caff: '75 ملغ كافيين', price: 75, bg: '#F3DFC1', img: '/items/cappuccino.png' },
-      { id: 'latte', name: 'لاتيه كلاسيك', desc: 'جرعة إسبريسو متوازنة ممزوجة بحليب كريمي دافئ', cal: '165', caff: '75 ملغ كافيين', price: 75, bg: '#EDE1D2', img: '/items/latte.png' },
-      { id: 'flat-white', name: 'فلات وايت', desc: 'دبل شوت إسبريسو مركز مع طبقة رقيقة من الميكروفوم', cal: '120', caff: '130 ملغ كافيين', price: 70, bg: '#E8D5C8', img: '/items/flat-white.png' },
-      { id: 'mocha', name: 'موكا ساخنة', desc: 'إسبريسو غني مع شوكولاتة داكنة فاخرة وحليب مبخّر', cal: '240', caff: '80 ملغ كافيين', price: 85, bg: '#E4CFC7', img: '/items/mocha.png' },
-      { id: 'cortado', name: 'كورتادو', desc: 'توازن مثالي بين جرعة الإسبريسو والحليب الدافئ بكمية متساوية', cal: '95', caff: '120 ملغ كافيين', price: 65, bg: '#EFE0CE', img: '/items/cortado.png' },
-      { id: 'saudi-coffee', name: 'قهوة سعودية', desc: 'قهوة عربية أصيلة محمّصة بالهيل والزعفران الفاخر', cal: '15', caff: '60 ملغ كافيين', price: 55, bg: '#F4E2B8', img: '/items/saudi-coffee.png' },
+      { id: 'cappuccino', name: 'كابتشينو', desc: 'إسبريسو محمّص بعناية مع حليب مبخّر ورغوة مخملية غنية', cal: '140', caff: '75 ملغ كافيين', price: 75, bg: '#F8E9C8', img: '/items/cappuccino.png' },
+      { id: 'latte', name: 'لاتيه كلاسيك', desc: 'جرعة إسبريسو متوازنة ممزوجة بحليب كريمي دافئ', cal: '165', caff: '75 ملغ كافيين', price: 75, bg: '#F6E4C6', img: '/items/latte.png' },
+      { id: 'flat-white', name: 'فلات وايت', desc: 'دبل شوت إسبريسو مركز مع طبقة رقيقة من الميكروفوم', cal: '120', caff: '130 ملغ كافيين', price: 70, bg: '#F3DFC4', img: '/items/flat-white.png' },
+      { id: 'mocha', name: 'موكا ساخنة', desc: 'إسبريسو غني مع شوكولاتة داكنة فاخرة وحليب مبخّر', cal: '240', caff: '80 ملغ كافيين', price: 85, bg: '#F0D8BE', img: '/items/mocha.png' },
+      { id: 'cortado', name: 'كورتادو', desc: 'توازن مثالي بين جرعة الإسبريسو والحليب الدافئ بكمية متساوية', cal: '95', caff: '120 ملغ كافيين', price: 65, bg: '#F7E8CC', img: '/items/cortado.png' },
+      { id: 'saudi-coffee', name: 'قهوة سعودية', desc: 'قهوة عربية أصيلة محمّصة بالهيل والزعفران الفاخر', cal: '15', caff: '60 ملغ كافيين', price: 55, bg: '#F5DDA6', img: '/items/saudi-coffee.png' },
     ],
   },
   {
-    id: 'iced', name: 'بارد', countLabel: '6 مشروبات', paneColor: '#E8C5BE', baseWeight: 1.25,
+    id: 'iced', name: 'بارد', countLabel: '6 مشروبات', paneColor: '#E88B8E', baseWeight: 1.25,
     items: [
-      { id: 'iced-matcha-strawberry', name: 'ايس ماتشا فراولة', desc: 'مزيج فريد من الماتشا اليابانية الفاخرة والحليب وهريس الفراولة المنعشة', cal: '226', caff: '70 ملغ كافيين', price: 120, bg: '#F2D5D0', img: '/items/iced-matcha-strawberry.png' },
-      { id: 'iced-spanish-latte', name: 'سبانيش لاتيه بارد', desc: 'مشروب مثلج من قهوة الإسبريسو الباردة ممزوج بالحليب العادي والحليب المحلى', cal: '247', caff: '107.5 ملغ كافيين', price: 110, bg: '#EED6B5', img: '/items/iced-spanish-latte.png' },
-      { id: 'iced-caramel', name: 'ايس كراميل ماكياتو', desc: 'طبقات الحليب البارد والإسبريسو مع صوص الكراميل المملح', cal: '235', caff: '95 ملغ كافيين', price: 110, bg: '#F1DEC4', img: '/items/iced-caramel.png' },
-      { id: 'mojito', name: 'موهيتو ليمون نعناع', desc: 'مشروب مثلج ممزوج بعصير الليمون الطازج وأوراق النعناع المنعشة', cal: '169', caff: 'بدون كافيين', price: 80, bg: '#DCE8D6', img: '/items/mojito.png' },
-      { id: 'passion-tea', name: 'ايس تي باشن فروت', desc: 'مشروب شاي بارد بنكهة فاكهة الباشن الاستوائية المنعشة', cal: '145', caff: '35 ملغ كافيين', price: 85, bg: '#F5DFB0', img: '/items/passion-tea.png' },
-      { id: 'iced-americano', name: 'ايس أمريكانو', desc: 'دبل شوت إسبريسو فوق مكعبات الثلج والماء المفلتر البارد', cal: '15', caff: '150 ملغ كافيين', price: 60, bg: '#E2E2E1', img: '/items/iced-americano.png' },
+      { id: 'iced-matcha-strawberry', name: 'ايس ماتشا فراولة', desc: 'مزيج فريد من الماتشا اليابانية الفاخرة والحليب وهريس الفراولة المنعشة', cal: '226', caff: '70 ملغ كافيين', price: 120, bg: '#F7DADB', img: '/items/iced-matcha-strawberry.png' },
+      { id: 'iced-spanish-latte', name: 'سبانيش لاتيه بارد', desc: 'مشروب مثلج من قهوة الإسبريسو الباردة ممزوج بالحليب العادي والحليب المحلى', cal: '247', caff: '107.5 ملغ كافيين', price: 110, bg: '#F6D5D2', img: '/items/iced-spanish-latte.png' },
+      { id: 'iced-caramel', name: 'ايس كراميل ماكياتو', desc: 'طبقات الحليب البارد والإسبريسو مع صوص الكراميل المملح', cal: '235', caff: '95 ملغ كافيين', price: 110, bg: '#F8DED8', img: '/items/iced-caramel.png' },
+      { id: 'mojito', name: 'موهيتو ليمون نعناع', desc: 'مشروب مثلج ممزوج بعصير الليمون الطازج وأوراق النعناع المنعشة', cal: '169', caff: 'بدون كافيين', price: 80, bg: '#DCEEE2', img: '/items/mojito.png' },
+      { id: 'passion-tea', name: 'ايس تي باشن فروت', desc: 'مشروب شاي بارد بنكهة فاكهة الباشن الاستوائية المنعشة', cal: '145', caff: '35 ملغ كافيين', price: 85, bg: '#F8E6C5', img: '/items/passion-tea.png' },
+      { id: 'iced-americano', name: 'ايس أمريكانو', desc: 'دبل شوت إسبريسو فوق مكعبات الثلج والماء المفلتر البارد', cal: '15', caff: '150 ملغ كافيين', price: 60, bg: '#E7EDEA', img: '/items/iced-americano.png' },
     ],
   },
   {
-    id: 'tea', name: 'شاي', countLabel: '3 أنواع', paneColor: '#D9B2A9', baseWeight: 1.0,
+    id: 'tea', name: 'شاي', countLabel: '3 أنواع', paneColor: '#A8D5BA', baseWeight: 1.0,
     items: [
-      { id: 'red-tea', name: 'شاي أحمر', desc: 'أوراق الشاي الأسود المختارة مخمرة على الطريقة الكلاسيكية', cal: '5', caff: '45 ملغ كافيين', price: 35, bg: '#EAD0CA', img: '/items/red-tea.png' },
-      { id: 'moroccan-tea', name: 'شاي مغربي', desc: 'شاي أخضر بالنعناع الطازج محضّر بمذاق متوازن ومنعش', cal: '45', caff: '30 ملغ كافيين', price: 55, bg: '#E4E6D8', img: '/items/moroccan-tea.png' },
-      { id: 'karak', name: 'شاي كرك', desc: 'شاي أسود مطبوخ بالحليب المبخر والهيل والزعفران الدافئ', cal: '185', caff: '50 ملغ كافيين', price: 60, bg: '#EED8BF', img: '/items/karak.png' },
+      { id: 'red-tea', name: 'شاي أحمر', desc: 'أوراق الشاي الأسود المختارة مخمرة على الطريقة الكلاسيكية', cal: '5', caff: '45 ملغ كافيين', price: 35, bg: '#E6EFE6', img: '/items/red-tea.png' },
+      { id: 'moroccan-tea', name: 'شاي مغربي', desc: 'شاي أخضر بالنعناع الطازج محضّر بمذاق متوازن ومنعش', cal: '45', caff: '30 ملغ كافيين', price: 55, bg: '#D9ECDD', img: '/items/moroccan-tea.png' },
+      { id: 'karak', name: 'شاي كرك', desc: 'شاي أسود مطبوخ بالحليب المبخر والهيل والزعفران الدافئ', cal: '185', caff: '50 ملغ كافيين', price: 60, bg: '#EFE3C8', img: '/items/karak.png' },
     ],
   },
   {
-    id: 'bakery', name: 'مخبوزات', countLabel: '4 أصناف', paneColor: '#E2E2E1', baseWeight: 1.15,
+    id: 'bakery', name: 'مخبوزات', countLabel: '4 أصناف', paneColor: '#E7C8A9', baseWeight: 1.15,
     items: [
-      { id: 'croissant', name: 'كرواسون سادة', desc: 'كرواسون فرنسي مورّق مخبوز يومياً بالزبدة الفاخرة', cal: '254', caff: '', price: 60, bg: '#F2DEC0', img: '/items/croissant.png' },
-      { id: 'cookie', name: 'كلاسيك كوكيز', desc: 'كوكيز لذيذة بقوام طري من الداخل ومقرمش مع قطع الشوكولاتة الداكنة', cal: '410', caff: '', price: 65, bg: '#EAD9C8', img: '/items/cookie.png' },
-      { id: 'muffin', name: 'مافن التوت', desc: 'مافن طري مخبوز بحبات التوت الأحمر العصاري', cal: '330', caff: '', price: 70, bg: '#EED3D0', img: '/items/muffin.png' },
-      { id: 'honey-cake', name: 'كيكة العسل', desc: 'طبقات بسكويت العسل المحمّص مع كريمة الفانيليا الخفيفة', cal: '380', caff: '', price: 120, bg: '#F3DFBE', img: '/items/honey-cake.png' },
+      { id: 'croissant', name: 'كرواسون سادة', desc: 'كرواسون فرنسي مورّق مخبوز يومياً بالزبدة الفاخرة', cal: '254', caff: '', price: 60, bg: '#F6E4CB', img: '/items/croissant.png' },
+      { id: 'cookie', name: 'كلاسيك كوكيز', desc: 'كوكيز لذيذة بقوام طري من الداخل ومقرمش مع قطع الشوكولاتة الداكنة', cal: '410', caff: '', price: 65, bg: '#F1DEC5', img: '/items/cookie.png' },
+      { id: 'muffin', name: 'مافن التوت', desc: 'مافن طري مخبوز بحبات التوت الأحمر العصاري', cal: '330', caff: '', price: 70, bg: '#F6DEE0', img: '/items/muffin.png' },
+      { id: 'honey-cake', name: 'كيكة العسل', desc: 'طبقات بسكويت العسل المحمّص مع كريمة الفانيليا الخفيفة', cal: '380', caff: '', price: 120, bg: '#F5E2C2', img: '/items/honey-cake.png' },
     ],
   },
 ]
@@ -66,6 +66,162 @@ function lerpColor(hexA, hexB, t) {
   const [r1,g1,b1] = hexToRgb(hexA); const [r2,g2,b2] = hexToRgb(hexB)
   return `rgb(${Math.round(lerp(r1,r2,t))}, ${Math.round(lerp(g1,g2,t))}, ${Math.round(lerp(b1,b2,t))})`
 }
+
+/* ---------------- Christmas components ---------------- */
+function SantaHat({ className = '', style = {} }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const redId = `santaRed${uid}`
+  const furId = `santaFur${uid}`
+  const pomId = `santaPom${uid}`
+  return (
+    <svg
+      viewBox="0 0 120 96"
+      className={`pointer-events-none ${className}`}
+      style={{ filter: 'drop-shadow(0 3px 5px rgba(25,10,10,0.28))', ...style }}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={redId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F23848" />
+          <stop offset="55%" stopColor="#D61C2B" />
+          <stop offset="100%" stopColor="#A8101E" />
+        </linearGradient>
+        <linearGradient id={furId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#E6EDF4" />
+        </linearGradient>
+        <radialGradient id={pomId} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="70%" stopColor="#F3F6FA" />
+          <stop offset="100%" stopColor="#DCE4EE" />
+        </radialGradient>
+      </defs>
+      {/* cone */}
+      <path d="M18 64 C22 34 48 12 86 20 C96 22 100 30 95 36 C84 46 86 56 102 64 Z" fill={`url(#${redId})`} />
+      <path d="M18 64 C22 34 48 12 86 20 C58 24 42 44 40 64 Z" fill="#8F0B18" opacity="0.26" />
+      <path d="M34 60 C40 38 56 24 74 22 C60 30 50 44 48 60 Z" fill="#FFFFFF" opacity="0.15" />
+      {/* pom-pom */}
+      <circle cx="96" cy="30" r="13" fill={`url(#${pomId})`} />
+      {/* fluffy brim */}
+      <circle cx="24" cy="62" r="9.5" fill={`url(#${furId})`} />
+      <circle cx="41" cy="61" r="10" fill={`url(#${furId})`} />
+      <circle cx="59" cy="60.5" r="10" fill={`url(#${furId})`} />
+      <circle cx="77" cy="61" r="10" fill={`url(#${furId})`} />
+      <circle cx="94" cy="62" r="9.5" fill={`url(#${furId})`} />
+      <rect x="12" y="62" width="96" height="23" rx="11.5" fill={`url(#${furId})`} />
+      <rect x="15" y="77" width="90" height="7" rx="3.5" fill="#CBD6E2" opacity="0.45" />
+    </svg>
+  )
+}
+
+function ChristmasLights() {
+  const bulbs = useMemo(() => {
+    const colors = ['#FF4D4D', '#FFD166', '#4CD97B', '#5BC0EB', '#FF8CC6']
+    const n = 26
+    return Array.from({ length: n }, (_, i) => {
+      const t = i / (n - 1)
+      const y = 6 + 72 * t * (1 - t)
+      const color = colors[i % colors.length]
+      return { left: `${t * 100}%`, top: `${(y / 36) * 100}%`, color, delay: `${((i * 0.37) % 2.2).toFixed(2)}s` }
+    })
+  }, [])
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-[36px] z-[6] overflow-hidden" aria-hidden="true">
+      <svg viewBox="0 0 1000 36" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+        <path d="M0 6 Q500 42 1000 6" fill="none" stroke="#1B4330" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {bulbs.map((b, i) => (
+        <span
+          key={i}
+          className="absolute -translate-x-1/2 flex flex-col items-center"
+          style={{ left: b.left, top: b.top, marginTop: '-2px' }}
+        >
+          <span className="w-[4px] h-[3px] rounded-[1px]" style={{ background: '#1B4330' }} />
+          <span
+            className="bulb-twinkle block h-[11px] w-[8px] rounded-b-full rounded-t-[4px]"
+            style={{ background: b.color, boxShadow: `0 0 10px 2px ${b.color}88`, animationDelay: b.delay }}
+          />
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function Snowfall() {
+  const canvasRef = useRef(null)
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    let w = window.innerWidth
+    let h = window.innerHeight
+    let dpr = Math.min(window.devicePixelRatio || 1, 2)
+    let raf = 0
+    let last = performance.now()
+
+    const makeFlake = (randomY) => ({
+      x: Math.random() * w,
+      y: randomY ? Math.random() * h : -8 - Math.random() * 20,
+      r: 1.1 + Math.random() * 2.6,
+      vy: 22 + Math.random() * 44,
+      vx: -8 + Math.random() * 16,
+      alpha: 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      sway: 10 + Math.random() * 22,
+      swaySpeed: 0.6 + Math.random() * 1.1,
+    })
+
+    let flakes = []
+    const initFlakes = () => {
+      const count = Math.min(105, Math.max(42, Math.floor((w * h) / 15000)))
+      flakes = Array.from({ length: count }, () => makeFlake(true))
+    }
+
+    const resize = () => {
+      w = window.innerWidth
+      h = window.innerHeight
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.floor(w * dpr)
+      canvas.height = Math.floor(h * dpr)
+      canvas.style.width = `${w}px`
+      canvas.style.height = `${h}px`
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      initFlakes()
+    }
+    resize()
+    window.addEventListener('resize', resize)
+
+    let elapsed = 0
+    const tick = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05)
+      last = now
+      elapsed += dt
+      ctx.clearRect(0, 0, w, h)
+      for (const f of flakes) {
+        f.y += f.vy * dt
+        f.x += (f.vx + Math.sin(elapsed * f.swaySpeed + f.phase) * f.sway) * dt
+        if (f.y > h + 8 || f.x < -20 || f.x > w + 20) {
+          Object.assign(f, makeFlake(false))
+          f.x = Math.random() * w
+        }
+        ctx.beginPath()
+        ctx.globalAlpha = f.alpha
+        ctx.fillStyle = '#FFFFFF'
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+  return <canvas ref={canvasRef} className="fixed inset-0 z-[130] pointer-events-none" aria-hidden="true" />
+}
+
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -408,10 +564,21 @@ export default function App() {
 
   return (
     <div id="app" className="relative w-screen h-screen overflow-hidden" style={{ background: 'var(--primary)' }}>
+      <Snowfall />
       {/* Intro / opening transition */}
       {introVisible && (
         <div className={`site-intro ${introDone ? 'hide' : ''}`}>
-          <img src="/dooh-logo-transparent-53521624.png" alt="Dooh Cafe" className="site-intro-logo" />
+          <ChristmasLights />
+          <div className="site-intro-logo-wrap">
+            <img src="/dooh-logo-transparent-53521624.png" alt="Dooh Cafe" className="site-intro-logo" />
+            <SantaHat
+              className="absolute"
+              style={{ width: '25%', left: '-6%', top: '-66%', transform: 'rotate(-12deg)', transformOrigin: '50% 80%' }}
+            />
+          </div>
+          <div className="mt-8 rounded-full px-6 py-4 text-[14px] md:text-[17px] font-extrabold leading-snug tracking-wide" style={{ color: '#FFE29A', background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,226,154,0.35)' }}>
+            🎄 ميلاد مجيد · كل سنة وأنتم طيبين ✨
+          </div>
         </div>
       )}
 
@@ -429,12 +596,18 @@ export default function App() {
             </button>
           )}
           <button onClick={goHome} className="brand-btn flex items-center py-1.5 bg-transparent border-0 cursor-pointer transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97]" aria-label="العودة للرئيسية">
-            <img
-              src="/dooh-logo-transparent-53521624.png"
-              alt="ضوح | Dooh Cafe"
-              className="block h-8 md:h-9 w-auto transition-[filter] duration-300"
-              style={{ filter: isDarkTheme ? 'brightness(0) invert(0.96) sepia(0.08) saturate(0.4)' : 'none' }}
-            />
+            <span className="relative inline-flex items-center">
+              <img
+                src="/dooh-logo-transparent-53521624.png"
+                alt="ضوح | Dooh Cafe"
+                className="block h-8 md:h-9 w-auto transition-[filter] duration-300"
+                style={{ filter: isDarkTheme ? 'brightness(0) invert(0.96) sepia(0.08) saturate(0.4)' : 'none' }}
+              />
+              <SantaHat
+                className="absolute"
+                style={{ width: 38, left: '-8%', top: '-14px', transform: 'rotate(-12deg)', transformOrigin: '50% 80%' }}
+              />
+            </span>
           </button>
           <nav className={`hidden md:flex items-center gap-2 transition-all duration-300 ${view === 'detail' && !orderOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-1.5 pointer-events-none'}`} aria-label="التصنيفات">
             {CATEGORIES.map((c, idx) => (
@@ -442,7 +615,7 @@ export default function App() {
                 key={c.id}
                 onClick={() => openCategory(idx, 0)}
                 className="bg-transparent border-0 font-inherit text-[16px] font-bold px-3.5 py-1.5 rounded-full cursor-pointer transition-colors"
-                style={{ color: idx === catIdx ? 'var(--primary)' : 'rgba(52,51,47,0.48)', background: idx === catIdx ? 'rgba(145,69,53,0.12)' : 'transparent' }}
+                style={{ color: idx === catIdx ? 'var(--primary)' : 'rgba(37,51,43,0.55)', background: idx === catIdx ? 'rgba(185,28,44,0.12)' : 'transparent' }}
               >
                 {c.name}
               </button>
@@ -453,10 +626,14 @@ export default function App() {
         <div className="flex items-center gap-2.5 pointer-events-auto">
           <button
             onClick={() => { closeOverlays(); setOrderOpen(true) }}
-            className="h-[42px] px-[18px] rounded-full border-0 font-inherit text-[15px] font-extrabold flex items-center gap-2 cursor-pointer shadow-[0_6px_20px_rgba(52,51,47,0.18)] transition-all duration-200"
+            className="relative h-[42px] px-[18px] rounded-full border-0 font-inherit text-[15px] font-extrabold flex items-center gap-2 cursor-pointer shadow-[0_6px_20px_rgba(52,51,47,0.18)] transition-all duration-200"
             style={{ background: 'var(--signature)', color: 'var(--neutral)', transform: cartCount > 0 ? 'scale(1)' : 'scale(0)', opacity: cartCount > 0 ? 1 : 0, pointerEvents: cartCount > 0 ? 'auto' : 'none' }}
             aria-label="طلبي"
           >
+            <SantaHat
+              className="absolute"
+              style={{ width: 28, left: -2, top: -12, transform: 'rotate(-14deg)', transformOrigin: '50% 80%' }}
+            />
             <span>طلبي</span>
             <span className="min-w-[22px] h-[22px] px-1.5 rounded-full grid place-items-center text-[13px] font-extrabold" style={{ background: 'var(--primary)', color: 'var(--near-white)' }}>{cartCount}</span>
           </button>
@@ -482,63 +659,77 @@ export default function App() {
       <section
         ref={homeRef}
         className="absolute inset-0 z-10 overflow-hidden"
-        style={{ background: 'radial-gradient(circle at 20% 10%, #a24e3d 0%, var(--primary) 62%, var(--primary-deep) 100%)' }}
+        style={{ background: 'radial-gradient(circle at 20% 10%, #D83446 0%, var(--primary) 62%, var(--primary-deep) 100%)' }}
       >
-        <div className="absolute top-[76px] right-5 md:right-9 left-5 md:left-9 z-[2] pointer-events-none">
+        <ChristmasLights />
+        <div
+          ref={homeTitleRef}
+          className="absolute top-[76px] right-5 md:right-9 left-5 md:left-9 z-[2] pointer-events-none md:flex md:items-center md:gap-6"
+          style={{
+            opacity: introDone ? 1 : 0,
+            transition: 'opacity 700ms ease',
+          }}
+        >
           <h1
-            ref={homeTitleRef}
-            className="font-black leading-[1.08] tracking-[-0.02em] text-[clamp(38px,6.2vw,88px)]"
+            className="font-black mb-5 md:mb-0 leading-[1.08] tracking-[-0.02em] text-[clamp(30px,8.8vw,34px)] md:text-[clamp(38px,6.2vw,88px)]"
             style={{
               color: 'var(--near-white)',
               textShadow: '0 4px 24px rgba(52, 51, 47, 0.16)',
-              opacity: introDone ? 1 : 0,
-              transition: 'opacity 700ms ease',
             }}
           >
-            وش جوّك اليوم؟
+           إيه مودك النهارده؟
           </h1>
+
+          <div className="mt-3 md:mt-0 md:mb-0 inline-flex items-center gap-2.5 rounded-full px-6 py-4 text-[13px] md:text-[15px] font-extrabold leading-snug shrink-0" style={{ color: '#FFE29A', background: 'rgba(255,255,255,0.13)', border: '1px solid rgba(255,226,154,0.28)' }}>
+            <span>🎄</span> ميلاد مجيد وكل سنة وأنتم طيبين
+          </div>
         </div>
 
         {/* Mobile home: responsive cards */}
         {isMobile ? (
-          <div className="absolute inset-x-0 bottom-0 top-[146px] z-[3] overflow-y-auto px-4 pb-10 pt-1 no-scrollbar">
-            <p className="mb-4 pr-1 text-[14px] font-bold" style={{ color: 'rgba(251,250,248,0.75)' }}>اختر القسم وابدأ الطلب</p>
-            <div className="grid grid-cols-1 gap-3 pb-2">
+          <div className="absolute inset-x-0 bottom-0 top-[198px] z-[3] overflow-y-auto px-4 pb-10 pt-3 no-scrollbar">
+            <p className="mb-4 pr-1 text-[14px] font-bold" style={{ color: 'rgba(255,253,248,0.82)' }}>اختر القسم وابدأ الطلب</p>
+            <div className="grid grid-cols-1 gap-5 pb-2">
               {CATEGORIES.map((cat, idx) => (
-                <button
-                  key={cat.id}
-                  onClick={() => openCategory(idx, 0)}
-                  className="relative flex items-center justify-between overflow-hidden rounded-[28px] text-right min-h-[156px] pr-5 pl-3 py-4 active:scale-[0.985] transition-transform"
-                  style={{ background: cat.paneColor, boxShadow: '0 14px 30px rgba(52,51,47,0.20)' }}
-                >
-                  <div className="relative z-[4] flex-1 min-w-0">
-                    <div className="text-[32px] min-[400px]:text-[36px] font-black leading-[1.1] whitespace-nowrap" style={{ color: 'var(--neutral)' }}>{cat.name}</div>
-                    <div className="mt-3 inline-flex rounded-full px-3 py-1.5 text-[12px] font-extrabold" style={{ color: 'var(--primary)', background: 'rgba(251,250,248,0.5)' }}>
-                      {cat.countLabel}
+                <div key={cat.id} className="relative">
+                  <button
+                    onClick={() => openCategory(idx, 0)}
+                    className="relative flex items-center justify-between overflow-hidden rounded-[28px] text-right min-h-[156px] w-full pr-5 pl-3 py-4 active:scale-[0.985] transition-transform"
+                    style={{ background: cat.paneColor, boxShadow: '0 14px 30px rgba(20,5,8,0.24)' }}
+                  >
+                    <div className="relative z-[4] flex-1 min-w-0">
+                      <div className="text-[32px] min-[400px]:text-[36px] font-black leading-[1.1] whitespace-nowrap" style={{ color: 'var(--neutral)' }}>{cat.name}</div>
+                      <div className="mt-3 inline-flex rounded-full px-3 py-1.5 text-[12px] font-extrabold" style={{ color: 'var(--primary)', background: 'rgba(255,253,248,0.65)' }}>
+                        {cat.countLabel}
+                      </div>
                     </div>
-                  </div>
-                  <div className="relative z-[3] self-end -mb-1 h-[134px] w-[150px] min-[400px]:w-[166px] shrink-0 pointer-events-none">
-                    {cat.items.slice(0, 3).map((it, j) => {
-                      const offset = j - 1
-                      return (
-                        <img
-                          key={it.id}
-                          src={it.img}
-                          alt={it.name}
-                          className="absolute bottom-0 left-1/2 h-[118px] w-[88px] min-[400px]:h-[126px] min-[400px]:w-[94px] object-contain object-bottom"
-                          style={{
-                            transformOrigin: 'center bottom',
-                            transform: `translateX(${-50 + offset * 44}%) translateY(${Math.abs(offset) * 12}px) rotate(${offset * 9}deg)`,
-                            opacity: offset === 0 ? 1 : 0.94,
-                            zIndex: offset === 0 ? 3 : offset < 0 ? 2 : 1,
-                            filter: 'drop-shadow(0 14px 20px rgba(52,51,47,0.22))',
-                          }}
-                          loading="eager"
-                        />
-                      )
-                    })}
-                  </div>
-                </button>
+                    <div className="relative z-[3] self-end -mb-1 h-[134px] w-[150px] min-[400px]:w-[166px] shrink-0 pointer-events-none">
+                      {cat.items.slice(0, 3).map((it, j) => {
+                        const offset = j - 1
+                        return (
+                          <img
+                            key={it.id}
+                            src={it.img}
+                            alt={it.name}
+                            className="absolute bottom-0 left-1/2 h-[118px] w-[88px] min-[400px]:h-[126px] min-[400px]:w-[94px] object-contain object-bottom"
+                            style={{
+                              transformOrigin: 'center bottom',
+                              transform: `translateX(${-50 + offset * 44}%) translateY(${Math.abs(offset) * 12}px) rotate(${offset * 9}deg)`,
+                              opacity: offset === 0 ? 1 : 0.94,
+                              zIndex: offset === 0 ? 3 : offset < 0 ? 2 : 1,
+                              filter: 'drop-shadow(0 14px 20px rgba(52,51,47,0.22))',
+                            }}
+                            loading="eager"
+                          />
+                        )
+                      })}
+                    </div>
+                  </button>
+                  <SantaHat
+                    className="absolute z-[5]"
+                    style={{ width: 46, left: 14, top: -13, transform: 'rotate(-14deg)', transformOrigin: '50% 80%' }}
+                  />
+                </div>
               ))}
             </div>
             <div className="h-10" />
@@ -558,6 +749,10 @@ export default function App() {
                   onClick={() => openCategory(idx, 0)}
                 >
                   <div ref={(el) => { paneHeadRefs.current[idx] = el }} className="relative px-[26px] pt-[26px] z-[4]" style={{ transition: 'opacity 0.25s ease' }}>
+                    <SantaHat
+                      className="absolute"
+                      style={{ width: 68, left: 16, top: 14, transform: 'rotate(-14deg)', transformOrigin: '50% 80%' }}
+                    />
                     <div className="text-[clamp(28px,3vw,44px)] font-black leading-[1.15]" style={{ color: 'var(--neutral)' }}>{cat.name}</div>
                     <div className="text-[15px] font-bold mt-1" style={{ color: 'var(--primary)', opacity: 0.9 }}>{cat.countLabel}</div>
                   </div>
@@ -634,9 +829,13 @@ export default function App() {
             <div className="flex items-stretch md:items-center gap-3 md:gap-3.5 flex-col sm:flex-row sm:flex-wrap">
               <button
                 onClick={() => addToCart(currentItem)}
-                className="h-[54px] px-8 rounded-2xl border-0 font-inherit text-[17px] font-extrabold cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:scale-95 w-full sm:w-auto"
-                style={{ background: 'var(--primary)', color: 'var(--near-white)', boxShadow: '0 10px 24px rgba(145, 69, 53, 0.28)' }}
+                className="relative h-[54px] px-8 rounded-2xl border-0 font-inherit text-[17px] font-extrabold cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:scale-95 w-full sm:w-auto"
+                style={{ background: 'var(--primary)', color: 'var(--near-white)', boxShadow: '0 10px 24px rgba(185, 28, 44, 0.28)' }}
               >
+                <SantaHat
+                  className="absolute"
+                  style={{ width: 30, left: 2, top: -17, transform: 'rotate(-16deg)', transformOrigin: '50% 80%' }}
+                />
                 أضفه لطلبي
               </button>
             </div>
@@ -644,7 +843,7 @@ export default function App() {
             {/* mobile nav (thumbs) */}
             <div className="mt-7 flex md:hidden gap-3 overflow-x-auto no-scrollbar pb-2 -mx-1 px-1 justify-start">
               {currentCat.items.map((it, idx) => (
-                <button key={it.id} onClick={() => selectItem(idx)} className="shrink-0 rounded-2xl p-2 transition-all" style={{ width: 72, height: 72, background: idx === itemIdx ? 'rgba(251,250,248,0.85)' : 'rgba(251,250,248,0.38)', border: idx === itemIdx ? '2px solid rgba(145,69,53,0.35)' : '2px solid transparent', transform: idx === itemIdx ? 'scale(1.04)' : 'scale(1)' }}>
+                <button key={it.id} onClick={() => selectItem(idx)} className="shrink-0 rounded-2xl p-2 transition-all" style={{ width: 72, height: 72, background: idx === itemIdx ? 'rgba(255,253,248,0.85)' : 'rgba(255,253,248,0.38)', border: idx === itemIdx ? '2px solid rgba(185,28,44,0.35)' : '2px solid transparent', transform: idx === itemIdx ? 'scale(1.04)' : 'scale(1)' }}>
                   <img src={it.img} alt={it.name} className="h-full w-full object-contain object-center" loading="lazy" />
                 </button>
               ))}
@@ -711,7 +910,7 @@ export default function App() {
         {/* mobile category nav */}
         <div className="absolute top-[82px] right-0 left-0 flex md:hidden gap-2 px-4 z-30 overflow-x-auto no-scrollbar">
           {CATEGORIES.map((c, idx) => (
-            <button key={c.id} onClick={() => openCategory(idx, 0)} className="shrink-0 rounded-full px-4 py-2 text-[13px] font-extrabold transition-all" style={{ background: idx === catIdx ? 'var(--primary)' : 'rgba(251,250,248,0.55)', color: idx === catIdx ? 'var(--near-white)' : 'rgba(52,51,47,0.72)', boxShadow: idx === catIdx ? '0 8px 18px rgba(145,69,53,0.2)' : 'none' }}>
+            <button key={c.id} onClick={() => openCategory(idx, 0)} className="shrink-0 rounded-full px-4 py-2 text-[13px] font-extrabold transition-all" style={{ background: idx === catIdx ? 'var(--primary)' : 'rgba(251,250,248,0.55)', color: idx === catIdx ? 'var(--near-white)' : 'rgba(52,51,47,0.72)', boxShadow: idx === catIdx ? '0 8px 18px rgba(185,28,44,0.2)' : 'none' }}>
               {c.name}
             </button>
           ))}
@@ -744,10 +943,14 @@ export default function App() {
               <button
                 key={it.id}
                 onClick={() => openCategory(it.catIdx, it.itemIdx)}
-                className="shrink-0 w-[240px] h-full max-h-[380px] rounded-[26px] px-[18px] pt-[22px] flex flex-col justify-between cursor-pointer overflow-hidden text-right transition-transform duration-300 hover:-translate-y-2.5"
+                className="relative shrink-0 w-[240px] h-full max-h-[380px] rounded-[26px] px-[18px] pt-[22px] flex flex-col justify-between cursor-pointer overflow-hidden text-right transition-transform duration-300 hover:-translate-y-2.5"
                 style={{ background: it.bg, boxShadow: '0 8px 18px rgba(52,51,47,0.06)' }}
               >
-                <div>
+                <SantaHat
+                  className="absolute z-[3]"
+                  style={{ width: 38, left: 8, top: 8, transform: 'rotate(-14deg)', transformOrigin: '50% 80%' }}
+                />
+                <div className="pl-12">
                   <div className="text-[24px] font-black leading-[1.2]" style={{ color: 'var(--neutral)' }}>{it.name}</div>
                   <div className="text-[14px] font-bold mt-1" style={{ color: 'var(--primary)' }}>{it.catName} · {it.price} ج.م</div>
                 </div>
@@ -768,12 +971,16 @@ export default function App() {
           <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
             {ALL_ITEMS.map((it) => (
               <button key={it.id} onClick={() => openCategory(it.catIdx, it.itemIdx)} className="group relative rounded-[24px] p-5 pb-4 text-center transition-transform duration-200 hover:-translate-y-1.5" style={{ background: it.bg, boxShadow: '0 8px 24px rgba(52,51,47,0.08)' }}>
+                <SantaHat
+                  className="absolute z-[3]"
+                  style={{ width: 44, right: 12, top: -13, transform: 'rotate(14deg)', transformOrigin: '50% 80%' }}
+                />
                 <img src={it.img} alt={it.name} className="mx-auto mb-2 h-[180px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.04]" style={{ filter: 'drop-shadow(0 12px 14px rgba(52,51,47,0.18))' }} loading="lazy" />
                 <div className="text-[20px] font-extrabold" style={{ color: 'var(--neutral)' }}>{it.name}</div>
                 <div className="mt-1 text-[15px] font-bold" style={{ color: 'var(--primary)' }}>{it.price} ج.م</div>
                 <span
                   onClick={(e) => { e.stopPropagation(); addToCart(it) }}
-                  className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-full text-[22px] font-bold text-white shadow-[0_6px_14px_rgba(145,69,53,0.28)] cursor-pointer"
+                  className="absolute top-3 left-3 grid h-9 w-9 place-items-center rounded-full text-[22px] font-bold text-white shadow-[0_6px_14px_rgba(185,28,44,0.28)] cursor-pointer"
                   style={{ background: 'var(--primary)' }}
                   role="button"
                   aria-label={`إضافة ${it.name}`}
@@ -785,7 +992,7 @@ export default function App() {
       </section>
 
       {/* ORDER OVERLAY */}
-      <section className={`overlay-panel ${orderOpen ? 'open' : 'closed'} absolute inset-0 z-50 overflow-auto`} style={{ background: 'radial-gradient(circle at 20% 10%, #a24e3d 0%, var(--primary) 62%, var(--primary-deep) 100%)' }}>
+      <section className={`overlay-panel ${orderOpen ? 'open' : 'closed'} absolute inset-0 z-50 overflow-auto`} style={{ background: 'radial-gradient(circle at 20% 10%, #D83446 0%, var(--primary) 62%, var(--primary-deep) 100%)' }}>
         <div className="mx-auto flex min-h-full max-w-[1280px] flex-col px-5 md:px-10 pt-28 pb-10">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="flex-1">
@@ -821,7 +1028,13 @@ export default function App() {
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button onClick={confirmOrder} disabled={cartCount === 0} className="rounded-full px-7 py-3.5 text-[17px] font-extrabold transition-transform duration-200 hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer" style={{ background: 'var(--signature)', color: 'var(--neutral)' }}>تأكيد الطلب</button>
+                <button onClick={confirmOrder} disabled={cartCount === 0} className="relative rounded-full px-7 py-3.5 text-[17px] font-extrabold transition-transform duration-200 hover:-translate-y-0.5 disabled:opacity-50 cursor-pointer" style={{ background: 'var(--signature)', color: 'var(--neutral)' }}>
+                  <SantaHat
+                    className="absolute"
+                    style={{ width: 28, right: 4, top: -16, transform: 'rotate(14deg)', transformOrigin: '50% 80%' }}
+                  />
+                  تأكيد الطلب
+                </button>
                 <button onClick={closeOverlays} className="rounded-full px-7 py-3.5 text-[17px] font-extrabold cursor-pointer" style={{ background: 'transparent', color: 'var(--near-white)', border: '2px solid rgba(251,250,248,0.28)' }}>إضافة المزيد</button>
               </div>
             </div>

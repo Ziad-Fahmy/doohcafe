@@ -68,27 +68,7 @@ function fitText(text, maxW, maxFs = 84, minFs = 34) {
 /* ---------------- Dooh Cafe Menu Data (Real Photography + SVG Fallback) ---------------- */
 const S = window.DOOH_SVGS;
 
-const PHOTOS = {
-  cappuccino: 'https://images.unsplash.com/photo-1563311977-d285756282dc?auto=format&fit=crop&w=900&q=80',
-  latte: 'https://images.unsplash.com/photo-1561522983-385a76fbb4cb?auto=format&fit=crop&w=900&q=80',
-  flatWhite: 'https://images.unsplash.com/photo-1611077146923-6b4964949f3c?auto=format&fit=crop&w=900&q=80',
-  mocha: 'https://images.unsplash.com/photo-1517640033243-dc06bb716df5?auto=format&fit=crop&w=900&q=80',
-  cortado: 'https://images.unsplash.com/photo-1530798985-ca4c54a2f42a?auto=format&fit=crop&w=900&q=80',
-  saudiCoffee: 'https://images.unsplash.com/photo-1530798985-ca4c54a2f42a?auto=format&fit=crop&w=900&q=80',
-  icedMatcha: 'https://images.unsplash.com/photo-1787559806157-5153b1ef1070?auto=format&fit=crop&w=900&q=80',
-  icedSpanish: 'https://images.unsplash.com/photo-1517640033243-dc06bb716df5?auto=format&fit=crop&w=900&q=80',
-  icedCaramel: 'https://images.unsplash.com/photo-1561522983-385a76fbb4cb?auto=format&fit=crop&w=900&q=80',
-  mojito: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  passionTea: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  icedAmericano: 'https://images.unsplash.com/photo-1530798985-ca4c54a2f42a?auto=format&fit=crop&w=900&q=80',
-  redTea: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  moroccanTea: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  karak: 'https://images.unsplash.com/photo-1563311977-d285756282dc?auto=format&fit=crop&w=900&q=80',
-  croissant: 'https://images.unsplash.com/photo-1686515266077-697b40c3b27f?auto=format&fit=crop&w=900&q=80',
-  cookie: 'https://images.unsplash.com/photo-1787980309020-1f1c9f023cbc?auto=format&fit=crop&w=900&q=80',
-  muffin: 'https://images.unsplash.com/photo-1582744702852-272407142248?auto=format&fit=crop&w=900&q=80',
-  honeyCake: 'https://images.unsplash.com/photo-1768057044212-e162077adbbb?auto=format&fit=crop&w=900&q=80'
-};
+
 
 const CATEGORIES = [
   {
