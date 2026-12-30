@@ -123,6 +123,7 @@ export default function App() {
   const toastTimer = useRef(null)
   const wheelLock = useRef(false)
   const touchStartX = useRef(0)
+  const touchStartY = useRef(0)
   const lastTime = useRef(0)
   const rafRef = useRef(0)
 
@@ -212,14 +213,16 @@ export default function App() {
     closeOverlays()
     navigate('/')
   }
-  function selectItem(next) {
-    const max = CATEGORIES[catIdx].items.length - 1
-    const clamped = clamp(next, 0, max)
-    if (clamped === itemIdx) return
+  function selectItem(next, wrap = false) {
+    const len = CATEGORIES[catIdx].items.length
+    const max = len - 1
+    const didWrap = wrap && (next < 0 || next > max)
+    const target = didWrap ? ((next % len) + len) % len : clamp(next, 0, max)
+    if (target === itemIdx) return
     if (exploded) { setExploded(false); S.explode.set(0) }
-    setItemIdx(clamped); S.scroll.set(clamped)
+    setItemIdx(target); S.scroll.set(target, didWrap)
     const cat = CATEGORIES[catIdx]
-    if (cat) navigate(`/category/${cat.id}?item=${clamped}`, { replace: true })
+    if (cat) navigate(`/category/${cat.id}?item=${target}`, { replace: true })
   }
   function toggleExplode() {
     const item = CATEGORIES[catIdx].items[itemIdx]
@@ -267,12 +270,20 @@ export default function App() {
     setTimeout(() => { wheelLock.current = false }, 140)
     selectItem(s.itemIdx + (delta > 0 ? 1 : -1))
   }
-  // Mobile: swipe right/left (touch horizontal)
-  function onTouchStart(e) { touchStartX.current = e.touches[0].clientX }
+  // Mobile: swipe right/left (touch horizontal), loops back to first item at the end
+  function onTouchStart(e) {
+    if (e.target.closest('.overflow-x-auto')) { touchStartX.current = null; return }
+    touchStartX.current = e.touches[0].clientX
+    touchStartY.current = e.touches[0].clientY
+  }
   function onTouchEnd(e) {
-    if (!st.current.isMobile) return
+    if (!st.current.isMobile || touchStartX.current == null) return
     const dx = touchStartX.current - e.changedTouches[0].clientX
-    if (Math.abs(dx) > 42) selectItem(st.current.itemIdx + (dx > 0 ? 1 : -1))
+    const dy = (touchStartY.current || 0) - e.changedTouches[0].clientY
+    touchStartX.current = null
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+      selectItem(st.current.itemIdx + (dx > 0 ? 1 : -1), true)
+    }
   }
 
   /* RAF spring loop (drives home panes + detail stage exactly like reference) */
