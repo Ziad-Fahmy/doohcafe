@@ -2,66 +2,44 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 /* ---------------- Data ---------------- */
-const PHOTOS = {
-  cappuccino: 'https://images.unsplash.com/photo-1563311977-d285756282dc?auto=format&fit=crop&w=900&q=80',
-  latte: 'https://images.unsplash.com/photo-1561522983-385a76fbb4cb?auto=format&fit=crop&w=900&q=80',
-  flatWhite: 'https://images.unsplash.com/photo-1611077146923-6b4964949f3c?auto=format&fit=crop&w=900&q=80',
-  mocha: 'https://images.unsplash.com/photo-1517640033243-dc06bb716df5?auto=format&fit=crop&w=900&q=80',
-  cortado: 'https://images.unsplash.com/photo-1530798985-ca4c54a2f42a?auto=format&fit=crop&w=900&q=80',
-  saudiCoffee: 'https://images.unsplash.com/photo-1530798985-ca4c54a2f42a?auto=format&fit=crop&w=900&q=80',
-  icedMatcha: 'https://images.unsplash.com/photo-1787559806157-5153b1ef1070?auto=format&fit=crop&w=900&q=80',
-  icedSpanish: 'https://images.unsplash.com/photo-1517640033243-dc06bb716df5?auto=format&fit=crop&w=900&q=80',
-  icedCaramel: 'https://images.unsplash.com/photo-1561522983-385a76fbb4cb?auto=format&fit=crop&w=900&q=80',
-  mojito: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  passionTea: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  icedAmericano: 'https://images.unsplash.com/photo-1530798985-ca4c54a2f42a?auto=format&fit=crop&w=900&q=80',
-  redTea: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  moroccanTea: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
-  karak: 'https://images.unsplash.com/photo-1563311977-d285756282dc?auto=format&fit=crop&w=900&q=80',
-  croissant: 'https://images.unsplash.com/photo-1686515266077-697b40c3b27f?auto=format&fit=crop&w=900&q=80',
-  cookie: 'https://images.unsplash.com/photo-1787980309020-1f1c9f023cbc?auto=format&fit=crop&w=900&q=80',
-  muffin: 'https://images.unsplash.com/photo-1582744702852-272407142248?auto=format&fit=crop&w=900&q=80',
-  honeyCake: 'https://images.unsplash.com/photo-1768057044212-e162077adbbb?auto=format&fit=crop&w=900&q=80',
-}
-
 const CATEGORIES = [
   {
     id: 'hot', name: 'حار', countLabel: '6 مشروبات', paneColor: '#EEC381', baseWeight: 1.28,
     items: [
-      { id: 'cappuccino', name: 'كابتشينو', desc: 'إسبريسو محمّص بعناية مع حليب مبخّر ورغوة مخملية غنية', cal: '140', caff: '75 ملغ كافيين', price: 75, bg: '#F3DFC1', img: PHOTOS.cappuccino },
-      { id: 'latte', name: 'لاتيه كلاسيك', desc: 'جرعة إسبريسو متوازنة ممزوجة بحليب كريمي دافئ', cal: '165', caff: '75 ملغ كافيين', price: 75, bg: '#EDE1D2', img: PHOTOS.latte },
-      { id: 'flat-white', name: 'فلات وايت', desc: 'دبل شوت إسبريسو مركز مع طبقة رقيقة من الميكروفوم', cal: '120', caff: '130 ملغ كافيين', price: 70, bg: '#E8D5C8', img: PHOTOS.flatWhite },
-      { id: 'mocha', name: 'موكا ساخنة', desc: 'إسبريسو غني مع شوكولاتة داكنة فاخرة وحليب مبخّر', cal: '240', caff: '80 ملغ كافيين', price: 85, bg: '#E4CFC7', img: PHOTOS.mocha },
-      { id: 'cortado', name: 'كورتادو', desc: 'توازن مثالي بين جرعة الإسبريسو والحليب الدافئ بكمية متساوية', cal: '95', caff: '120 ملغ كافيين', price: 65, bg: '#EFE0CE', img: PHOTOS.cortado },
-      { id: 'saudi-coffee', name: 'قهوة سعودية', desc: 'قهوة عربية أصيلة محمّصة بالهيل والزعفران الفاخر', cal: '15', caff: '60 ملغ كافيين', price: 55, bg: '#F4E2B8', img: PHOTOS.saudiCoffee },
+      { id: 'cappuccino', name: 'كابتشينو', desc: 'إسبريسو محمّص بعناية مع حليب مبخّر ورغوة مخملية غنية', cal: '140', caff: '75 ملغ كافيين', price: 75, bg: '#F3DFC1', img: '/items/cappuccino.png' },
+      { id: 'latte', name: 'لاتيه كلاسيك', desc: 'جرعة إسبريسو متوازنة ممزوجة بحليب كريمي دافئ', cal: '165', caff: '75 ملغ كافيين', price: 75, bg: '#EDE1D2', img: '/items/latte.png' },
+      { id: 'flat-white', name: 'فلات وايت', desc: 'دبل شوت إسبريسو مركز مع طبقة رقيقة من الميكروفوم', cal: '120', caff: '130 ملغ كافيين', price: 70, bg: '#E8D5C8', img: '/items/flat-white.png' },
+      { id: 'mocha', name: 'موكا ساخنة', desc: 'إسبريسو غني مع شوكولاتة داكنة فاخرة وحليب مبخّر', cal: '240', caff: '80 ملغ كافيين', price: 85, bg: '#E4CFC7', img: '/items/mocha.png' },
+      { id: 'cortado', name: 'كورتادو', desc: 'توازن مثالي بين جرعة الإسبريسو والحليب الدافئ بكمية متساوية', cal: '95', caff: '120 ملغ كافيين', price: 65, bg: '#EFE0CE', img: '/items/cortado.png' },
+      { id: 'saudi-coffee', name: 'قهوة سعودية', desc: 'قهوة عربية أصيلة محمّصة بالهيل والزعفران الفاخر', cal: '15', caff: '60 ملغ كافيين', price: 55, bg: '#F4E2B8', img: '/items/saudi-coffee.png' },
     ],
   },
   {
     id: 'iced', name: 'بارد', countLabel: '6 مشروبات', paneColor: '#E8C5BE', baseWeight: 1.25,
     items: [
-      { id: 'iced-matcha-strawberry', name: 'ايس ماتشا فراولة', desc: 'مزيج فريد من الماتشا اليابانية الفاخرة والحليب وهريس الفراولة المنعشة', cal: '226', caff: '70 ملغ كافيين', price: 120, bg: '#F2D5D0', img: PHOTOS.icedMatcha, layers: ['ماتشا يابانية مثلجة', 'حليب بارد', 'هريس فراولة'] },
-      { id: 'iced-spanish-latte', name: 'سبانيش لاتيه بارد', desc: 'مشروب مثلج من قهوة الإسبريسو الباردة ممزوج بالحليب العادي والحليب المحلى', cal: '247', caff: '107.5 ملغ كافيين', price: 110, bg: '#EED6B5', img: PHOTOS.icedSpanish, layers: ['إسبريسو بارد', 'حليب', 'حليب محلى'] },
-      { id: 'iced-caramel', name: 'ايس كراميل ماكياتو', desc: 'طبقات الحليب البارد والإسبريسو مع صوص الكراميل المملح', cal: '235', caff: '95 ملغ كافيين', price: 110, bg: '#F1DEC4', img: PHOTOS.icedCaramel, layers: ['إسبريسو وفوم', 'حليب مثلج', 'صوص كراميل'] },
-      { id: 'mojito', name: 'موهيتو ليمون نعناع', desc: 'مشروب مثلج ممزوج بعصير الليمون الطازج وأوراق النعناع المنعشة', cal: '169', caff: 'بدون كافيين', price: 80, bg: '#DCE8D6', img: PHOTOS.mojito },
-      { id: 'passion-tea', name: 'ايس تي باشن فروت', desc: 'مشروب شاي بارد بنكهة فاكهة الباشن الاستوائية المنعشة', cal: '145', caff: '35 ملغ كافيين', price: 85, bg: '#F5DFB0', img: PHOTOS.passionTea },
-      { id: 'iced-americano', name: 'ايس أمريكانو', desc: 'دبل شوت إسبريسو فوق مكعبات الثلج والماء المفلتر البارد', cal: '15', caff: '150 ملغ كافيين', price: 60, bg: '#E2E2E1', img: PHOTOS.icedAmericano },
+      { id: 'iced-matcha-strawberry', name: 'ايس ماتشا فراولة', desc: 'مزيج فريد من الماتشا اليابانية الفاخرة والحليب وهريس الفراولة المنعشة', cal: '226', caff: '70 ملغ كافيين', price: 120, bg: '#F2D5D0', img: '/items/iced-matcha-strawberry.png', layers: ['ماتشا يابانية مثلجة', 'حليب بارد', 'هريس فراولة'] },
+      { id: 'iced-spanish-latte', name: 'سبانيش لاتيه بارد', desc: 'مشروب مثلج من قهوة الإسبريسو الباردة ممزوج بالحليب العادي والحليب المحلى', cal: '247', caff: '107.5 ملغ كافيين', price: 110, bg: '#EED6B5', img: '/items/iced-spanish-latte.png', layers: ['إسبريسو بارد', 'حليب', 'حليب محلى'] },
+      { id: 'iced-caramel', name: 'ايس كراميل ماكياتو', desc: 'طبقات الحليب البارد والإسبريسو مع صوص الكراميل المملح', cal: '235', caff: '95 ملغ كافيين', price: 110, bg: '#F1DEC4', img: '/items/iced-caramel.png', layers: ['إسبريسو وفوم', 'حليب مثلج', 'صوص كراميل'] },
+      { id: 'mojito', name: 'موهيتو ليمون نعناع', desc: 'مشروب مثلج ممزوج بعصير الليمون الطازج وأوراق النعناع المنعشة', cal: '169', caff: 'بدون كافيين', price: 80, bg: '#DCE8D6', img: '/items/mojito.png' },
+      { id: 'passion-tea', name: 'ايس تي باشن فروت', desc: 'مشروب شاي بارد بنكهة فاكهة الباشن الاستوائية المنعشة', cal: '145', caff: '35 ملغ كافيين', price: 85, bg: '#F5DFB0', img: '/items/passion-tea.png' },
+      { id: 'iced-americano', name: 'ايس أمريكانو', desc: 'دبل شوت إسبريسو فوق مكعبات الثلج والماء المفلتر البارد', cal: '15', caff: '150 ملغ كافيين', price: 60, bg: '#E2E2E1', img: '/items/iced-americano.png' },
     ],
   },
   {
     id: 'tea', name: 'شاي', countLabel: '3 أنواع', paneColor: '#D9B2A9', baseWeight: 1.0,
     items: [
-      { id: 'red-tea', name: 'شاي أحمر', desc: 'أوراق الشاي الأسود المختارة مخمرة على الطريقة الكلاسيكية', cal: '5', caff: '45 ملغ كافيين', price: 35, bg: '#EAD0CA', img: PHOTOS.redTea },
-      { id: 'moroccan-tea', name: 'شاي مغربي', desc: 'شاي أخضر بالنعناع الطازج محضّر بمذاق متوازن ومنعش', cal: '45', caff: '30 ملغ كافيين', price: 55, bg: '#E4E6D8', img: PHOTOS.moroccanTea },
-      { id: 'karak', name: 'شاي كرك', desc: 'شاي أسود مطبوخ بالحليب المبخر والهيل والزعفران الدافئ', cal: '185', caff: '50 ملغ كافيين', price: 60, bg: '#EED8BF', img: PHOTOS.karak },
+      { id: 'red-tea', name: 'شاي أحمر', desc: 'أوراق الشاي الأسود المختارة مخمرة على الطريقة الكلاسيكية', cal: '5', caff: '45 ملغ كافيين', price: 35, bg: '#EAD0CA', img: '/items/red-tea.png' },
+      { id: 'moroccan-tea', name: 'شاي مغربي', desc: 'شاي أخضر بالنعناع الطازج محضّر بمذاق متوازن ومنعش', cal: '45', caff: '30 ملغ كافيين', price: 55, bg: '#E4E6D8', img: '/items/moroccan-tea.png' },
+      { id: 'karak', name: 'شاي كرك', desc: 'شاي أسود مطبوخ بالحليب المبخر والهيل والزعفران الدافئ', cal: '185', caff: '50 ملغ كافيين', price: 60, bg: '#EED8BF', img: '/items/karak.png' },
     ],
   },
   {
     id: 'bakery', name: 'مخبوزات', countLabel: '4 أصناف', paneColor: '#E2E2E1', baseWeight: 1.15,
     items: [
-      { id: 'croissant', name: 'كرواسون سادة', desc: 'كرواسون فرنسي مورّق مخبوز يومياً بالزبدة الفاخرة', cal: '254', caff: '', price: 60, bg: '#F2DEC0', img: PHOTOS.croissant },
-      { id: 'cookie', name: 'كلاسيك كوكيز', desc: 'كوكيز لذيذة بقوام طري من الداخل ومقرمش مع قطع الشوكولاتة الداكنة', cal: '410', caff: '', price: 65, bg: '#EAD9C8', img: PHOTOS.cookie },
-      { id: 'muffin', name: 'مافن التوت', desc: 'مافن طري مخبوز بحبات التوت الأحمر العصاري', cal: '330', caff: '', price: 70, bg: '#EED3D0', img: PHOTOS.muffin },
-      { id: 'honey-cake', name: 'كيكة العسل', desc: 'طبقات بسكويت العسل المحمّص مع كريمة الفانيليا الخفيفة', cal: '380', caff: '', price: 120, bg: '#F3DFBE', img: PHOTOS.honeyCake },
+      { id: 'croissant', name: 'كرواسون سادة', desc: 'كرواسون فرنسي مورّق مخبوز يومياً بالزبدة الفاخرة', cal: '254', caff: '', price: 60, bg: '#F2DEC0', img: '/items/croissant.png' },
+      { id: 'cookie', name: 'كلاسيك كوكيز', desc: 'كوكيز لذيذة بقوام طري من الداخل ومقرمش مع قطع الشوكولاتة الداكنة', cal: '410', caff: '', price: 65, bg: '#EAD9C8', img: '/items/cookie.png' },
+      { id: 'muffin', name: 'مافن التوت', desc: 'مافن طري مخبوز بحبات التوت الأحمر العصاري', cal: '330', caff: '', price: 70, bg: '#EED3D0', img: '/items/muffin.png' },
+      { id: 'honey-cake', name: 'كيكة العسل', desc: 'طبقات بسكويت العسل المحمّص مع كريمة الفانيليا الخفيفة', cal: '380', caff: '', price: 120, bg: '#F3DFBE', img: '/items/honey-cake.png' },
     ],
   },
 ]
@@ -634,7 +612,7 @@ export default function App() {
                 padding: 0,
               }}
             >
-              <img src={it.img} alt={it.name} className="w-full h-full object-cover object-center block" />
+              <img src={it.img} alt={it.name} className="w-full h-full object-contain object-center block p-1" />
             </button>
           ))}
         </div>
