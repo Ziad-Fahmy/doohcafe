@@ -17,9 +17,9 @@ const CATEGORIES = [
   {
     id: 'iced', name: 'بارد', countLabel: '6 مشروبات', paneColor: '#E8C5BE', baseWeight: 1.25,
     items: [
-      { id: 'iced-matcha-strawberry', name: 'ايس ماتشا فراولة', desc: 'مزيج فريد من الماتشا اليابانية الفاخرة والحليب وهريس الفراولة المنعشة', cal: '226', caff: '70 ملغ كافيين', price: 120, bg: '#F2D5D0', img: '/items/iced-matcha-strawberry.png', layers: ['ماتشا يابانية مثلجة', 'حليب بارد', 'هريس فراولة'] },
-      { id: 'iced-spanish-latte', name: 'سبانيش لاتيه بارد', desc: 'مشروب مثلج من قهوة الإسبريسو الباردة ممزوج بالحليب العادي والحليب المحلى', cal: '247', caff: '107.5 ملغ كافيين', price: 110, bg: '#EED6B5', img: '/items/iced-spanish-latte.png', layers: ['إسبريسو بارد', 'حليب', 'حليب محلى'] },
-      { id: 'iced-caramel', name: 'ايس كراميل ماكياتو', desc: 'طبقات الحليب البارد والإسبريسو مع صوص الكراميل المملح', cal: '235', caff: '95 ملغ كافيين', price: 110, bg: '#F1DEC4', img: '/items/iced-caramel.png', layers: ['إسبريسو وفوم', 'حليب مثلج', 'صوص كراميل'] },
+      { id: 'iced-matcha-strawberry', name: 'ايس ماتشا فراولة', desc: 'مزيج فريد من الماتشا اليابانية الفاخرة والحليب وهريس الفراولة المنعشة', cal: '226', caff: '70 ملغ كافيين', price: 120, bg: '#F2D5D0', img: '/items/iced-matcha-strawberry.png' },
+      { id: 'iced-spanish-latte', name: 'سبانيش لاتيه بارد', desc: 'مشروب مثلج من قهوة الإسبريسو الباردة ممزوج بالحليب العادي والحليب المحلى', cal: '247', caff: '107.5 ملغ كافيين', price: 110, bg: '#EED6B5', img: '/items/iced-spanish-latte.png' },
+      { id: 'iced-caramel', name: 'ايس كراميل ماكياتو', desc: 'طبقات الحليب البارد والإسبريسو مع صوص الكراميل المملح', cal: '235', caff: '95 ملغ كافيين', price: 110, bg: '#F1DEC4', img: '/items/iced-caramel.png' },
       { id: 'mojito', name: 'موهيتو ليمون نعناع', desc: 'مشروب مثلج ممزوج بعصير الليمون الطازج وأوراق النعناع المنعشة', cal: '169', caff: 'بدون كافيين', price: 80, bg: '#DCE8D6', img: '/items/mojito.png' },
       { id: 'passion-tea', name: 'ايس تي باشن فروت', desc: 'مشروب شاي بارد بنكهة فاكهة الباشن الاستوائية المنعشة', cal: '145', caff: '35 ملغ كافيين', price: 85, bg: '#F5DFB0', img: '/items/passion-tea.png' },
       { id: 'iced-americano', name: 'ايس أمريكانو', desc: 'دبل شوت إسبريسو فوق مكعبات الثلج والماء المفلتر البارد', cal: '15', caff: '150 ملغ كافيين', price: 60, bg: '#E2E2E1', img: '/items/iced-americano.png' },
@@ -78,7 +78,6 @@ export default function App() {
   const routeItemIdx = Math.max(0, parseInt(params.get('item') || '0', 10) || 0)
   const [catIdx, setCatIdx] = useState(routeCatIdx >= 0 ? routeCatIdx : 0)
   const [itemIdx, setItemIdx] = useState(routeItemIdx)
-  const [exploded, setExploded] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [gridOpen, setGridOpen] = useState(false)
   const [orderOpen, setOrderOpen] = useState(false)
@@ -101,7 +100,6 @@ export default function App() {
     springs.current = {
       open: new Spring(3.6, 0.26, 0),
       scroll: new Spring(3.2, 0.25, 0),
-      explode: new Spring(3.4, 0.24, 0),
       panes: CATEGORIES.map((c) => new Spring(3.8, 0.26, c.baseWeight)),
       hoverLift: CATEGORIES.map(() => new Spring(4.0, 0.26, 0)),
     }
@@ -118,7 +116,6 @@ export default function App() {
   const detailRef = useRef(null)
   const infoRef = useRef(null)
   const stageRefs = useRef([])
-  const explodeRef = useRef(null)
   const searchInputRef = useRef(null)
   const toastTimer = useRef(null)
   const wheelLock = useRef(false)
@@ -135,8 +132,8 @@ export default function App() {
   }, [])
 
   // keep latest state for RAF/handlers
-  const st = useRef({ view, catIdx, itemIdx, exploded, searchOpen, gridOpen, orderOpen, isMobile })
-  st.current = { view, catIdx, itemIdx, exploded, searchOpen, gridOpen, orderOpen, isMobile }
+  const st = useRef({ view, catIdx, itemIdx, searchOpen, gridOpen, orderOpen, isMobile })
+  st.current = { view, catIdx, itemIdx, searchOpen, gridOpen, orderOpen, isMobile }
 
   const currentCat = CATEGORIES[catIdx]
   const currentItem = currentCat.items[itemIdx]
@@ -186,14 +183,10 @@ export default function App() {
       const safeItem = Math.min(routeItemIdx, CATEGORIES[routeCatIdx].items.length - 1)
       setCatIdx(routeCatIdx)
       setItemIdx(safeItem)
-      setExploded(false)
-      S.explode.set(0, true)
       S.scroll.set(safeItem, st.current.view !== 'detail' || st.current.catIdx !== routeCatIdx)
       S.open.set(1)
       closeOverlays()
     } else {
-      setExploded(false)
-      S.explode.set(0)
       S.open.set(0)
       closeOverlays()
     }
@@ -219,16 +212,9 @@ export default function App() {
     const didWrap = wrap && (next < 0 || next > max)
     const target = didWrap ? ((next % len) + len) % len : clamp(next, 0, max)
     if (target === itemIdx) return
-    if (exploded) { setExploded(false); S.explode.set(0) }
     setItemIdx(target); S.scroll.set(target, didWrap)
     const cat = CATEGORIES[catIdx]
     if (cat) navigate(`/category/${cat.id}?item=${target}`, { replace: true })
-  }
-  function toggleExplode() {
-    const item = CATEGORIES[catIdx].items[itemIdx]
-    if (!item.layers) return
-    const next = !exploded
-    setExploded(next); S.explode.set(next ? 1 : 0)
   }
   function addToCart(item) {
     setCart((p) => { const ex = p[item.id]; return { ...p, [item.id]: { item, qty: (ex?.qty || 0) + 1 } } })
@@ -291,7 +277,7 @@ export default function App() {
     function frame(now) {
       const dt = Math.min((now - (lastTime.current || now)) / 1000, 0.05)
       lastTime.current = now
-      S.open.step(dt); S.scroll.step(dt); S.explode.step(dt)
+      S.open.step(dt); S.scroll.step(dt)
       S.panes.forEach((p) => p.step(dt)); S.hoverLift.forEach((p) => p.step(dt))
 
       const openVal = S.open.x
@@ -385,7 +371,6 @@ export default function App() {
           detailEl.style.opacity = `${clamp(openVal * 1.2, 0, 1)}`
 
           const H = window.innerHeight
-          const explodeT = S.explode.x
           const items = stageRefs.current || []
           items.forEach((el, i) => {
             if (!el) return
@@ -395,24 +380,10 @@ export default function App() {
             el.style.visibility = 'visible'
             const y = d * (H * 0.72)
             const scale = clamp(1 - absD * 0.16, 0.7, 1) * lerp(0.86, 1, openVal)
-            const isCurrent = i === iIdx
-            const baseOpacity = clamp(1 - absD * 0.85, 0, 0)
-            void baseOpacity
             const op = clamp(1 - absD * 0.85, 0, 1)
-            el.style.opacity = isCurrent && explodeT > 0.05 ? `${op * (1 - explodeT)}` : `${op}`
+            el.style.opacity = `${op}`
             el.style.transform = `translateY(${y}px) scale(${scale})`
           })
-
-          const exWrap = explodeRef.current
-          if (exWrap) {
-            exWrap.style.opacity = `${clamp(explodeT * 3, 0, 1)}`
-            const slices = exWrap.querySelectorAll('[data-slice]')
-            if (slices.length === 3) {
-              slices[0].style.transform = `translateY(${-explodeT * 105}px)`
-              slices[1].style.transform = `translateY(0px)`
-              slices[2].style.transform = `translateY(${explodeT * 105}px)`
-            }
-          }
 
           if (infoRef.current) {
             const infoSlide = (1 - openVal) * 28
@@ -537,23 +508,35 @@ export default function App() {
                 <button
                   key={cat.id}
                   onClick={() => openCategory(idx, 0)}
-                  className="relative flex items-center justify-between overflow-hidden rounded-[28px] text-right min-h-[148px] px-5 py-4 active:scale-[0.985] transition-transform"
+                  className="relative flex items-center justify-between overflow-hidden rounded-[28px] text-right min-h-[156px] pr-5 pl-3 py-4 active:scale-[0.985] transition-transform"
                   style={{ background: cat.paneColor, boxShadow: '0 14px 30px rgba(52,51,47,0.20)' }}
                 >
-                  <div className="relative z-[2] flex-1">
-                    <div className="text-[38px] font-black leading-[1.05]" style={{ color: 'var(--neutral)' }}>{cat.name}</div>
+                  <div className="relative z-[4] flex-1 min-w-0">
+                    <div className="text-[32px] min-[400px]:text-[36px] font-black leading-[1.1] whitespace-nowrap" style={{ color: 'var(--neutral)' }}>{cat.name}</div>
                     <div className="mt-3 inline-flex rounded-full px-3 py-1.5 text-[12px] font-extrabold" style={{ color: 'var(--primary)', background: 'rgba(251,250,248,0.5)' }}>
                       {cat.countLabel}
                     </div>
                   </div>
-                  <div className="relative h-[128px] w-[128px] shrink-0 pointer-events-none rounded-[20px] grid place-items-center overflow-hidden" style={{ background: 'rgba(251,250,248,0.18)' }}>
-                    <img
-                      src={cat.items[0].img}
-                      alt={cat.name}
-                      className="h-[112px] w-[112px] object-contain object-center"
-                      style={{ filter: 'drop-shadow(0 14px 18px rgba(52,51,47,0.22))' }}
-                      loading="eager"
-                    />
+                  <div className="relative z-[3] self-end -mb-1 h-[134px] w-[150px] min-[400px]:w-[166px] shrink-0 pointer-events-none">
+                    {cat.items.slice(0, 3).map((it, j) => {
+                      const offset = j - 1
+                      return (
+                        <img
+                          key={it.id}
+                          src={it.img}
+                          alt={it.name}
+                          className="absolute bottom-0 left-1/2 h-[118px] w-[88px] min-[400px]:h-[126px] min-[400px]:w-[94px] object-contain object-bottom"
+                          style={{
+                            transformOrigin: 'center bottom',
+                            transform: `translateX(${-50 + offset * 44}%) translateY(${Math.abs(offset) * 12}px) rotate(${offset * 9}deg)`,
+                            opacity: offset === 0 ? 1 : 0.94,
+                            zIndex: offset === 0 ? 3 : offset < 0 ? 2 : 1,
+                            filter: 'drop-shadow(0 14px 20px rgba(52,51,47,0.22))',
+                          }}
+                          loading="eager"
+                        />
+                      )
+                    })}
                   </div>
                 </button>
               ))}
@@ -656,15 +639,6 @@ export default function App() {
               >
                 أضفه لطلبي
               </button>
-              {currentItem.layers && currentItem.layers.length === 3 && (
-                <button
-                  onClick={toggleExplode}
-                  className="h-[54px] px-6 rounded-2xl font-inherit text-[16px] font-extrabold cursor-pointer transition-all duration-200 hover:-translate-y-0.5 w-full sm:w-auto"
-                  style={{ border: '2.5px solid var(--neutral)', background: 'transparent', color: 'var(--neutral)' }}
-                >
-                  {exploded ? 'رجّع الكوب' : 'وش داخله؟'}
-                </button>
-              )}
             </div>
 
             {/* mobile nav (thumbs) */}
@@ -700,31 +674,6 @@ export default function App() {
                 />
               </div>
             ))}
-
-            {/* exploded layers */}
-            {currentItem.layers && (
-              <div ref={explodeRef} className="absolute inset-0 grid place-items-center pointer-events-none" style={{ opacity: 0 }}>
-                <div data-slice className="absolute w-[88%] h-[88%] flex items-center justify-center" style={{ willChange: 'transform' }}>
-                  <img src={currentItem.img} alt="" className="w-full h-full object-contain" style={{ clipPath: 'inset(0 0 64% 0)', filter: 'drop-shadow(0 16px 24px rgba(52,51,47,0.2))' }} />
-                </div>
-                <div data-slice className="absolute w-[88%] h-[88%] flex items-center justify-center" style={{ willChange: 'transform' }}>
-                  <img src={currentItem.img} alt="" className="w-full h-full object-contain" style={{ clipPath: 'inset(37% 0 33% 0)', filter: 'drop-shadow(0 16px 24px rgba(52,51,47,0.2))' }} />
-                </div>
-                <div data-slice className="absolute w-[88%] h-[88%] flex items-center justify-center" style={{ willChange: 'transform' }}>
-                  <img src={currentItem.img} alt="" className="w-full h-full object-contain" style={{ clipPath: 'inset(68% 0 0 0)', filter: 'drop-shadow(0 16px 24px rgba(52,51,47,0.2))' }} />
-                </div>
-                {[
-                  { pos: '20%', text: currentItem.layers[0] },
-                  { pos: '50%', text: currentItem.layers[1] },
-                  { pos: '78%', text: currentItem.layers[2] },
-                ].map((l, i) => (
-                  <div key={i} className="absolute flex items-center gap-3.5 whitespace-nowrap" style={{ top: l.pos, right: 'calc(100% - 20px)', opacity: exploded ? 1 : 0, transform: exploded ? 'translateX(0)' : 'translateX(16px)', transition: 'opacity 0.2s ease, transform 0.2s cubic-bezier(0.22,1,0.36,1)' }}>
-                    <span className="w-16 h-[2.5px] rounded-sm" style={{ background: 'var(--neutral)' }} />
-                    <span className="text-[clamp(20px,2vw,28px)] font-extrabold" style={{ color: 'var(--neutral)' }}>{l.text}</span>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
           {/* mobile product image */}
