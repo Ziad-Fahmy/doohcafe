@@ -222,6 +222,151 @@ function Snowfall() {
   return <canvas ref={canvasRef} className="fixed inset-0 z-[130] pointer-events-none" aria-hidden="true" />
 }
 
+function SiteFooter({ variant = 'card', dark = true, onOpenCategory, onOpenGrid, onGoHome, showGridLink = true, footerRef = null }) {
+  const year = new Date().getFullYear()
+  const logoFilter = dark ? 'brightness(0) invert(0.96) sepia(0.08) saturate(0.4)' : 'none'
+  const linkColor = dark ? 'var(--near-white)' : 'var(--neutral)'
+  const chipBg = dark ? 'rgba(255,255,255,0.12)' : 'rgba(185,28,44,0.08)'
+  const chipHoverBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(185,28,44,0.15)'
+  const mutedText = dark ? 'rgba(255,253,248,0.78)' : 'var(--neutral-muted)'
+
+  const [hovered, setHovered] = useState('')
+
+  const catBtn = (cat, idx) => (
+    <button
+      key={cat.id}
+      type="button"
+      onClick={() => onOpenCategory(idx)}
+      onMouseEnter={() => setHovered(`c${idx}`)}
+      onMouseLeave={() => setHovered('')}
+      className="rounded-full px-3.5 py-1.5 text-[13px] md:text-[14px] font-extrabold border-0 cursor-pointer transition-all duration-200"
+      style={{
+        color: hovered === `c${idx}` ? (dark ? '#FFE29A' : 'var(--primary)') : linkColor,
+        background: hovered === `c${idx}` ? chipHoverBg : chipBg,
+      }}
+    >
+      {cat.name}
+    </button>
+  )
+
+  if (variant === 'bar') {
+    return (
+      <footer
+        ref={footerRef}
+        className="hidden md:flex absolute bottom-0 inset-x-0 h-[52px] z-[5] items-center justify-between gap-4 px-6 lg:px-9"
+        style={{
+          background: 'linear-gradient(90deg, var(--primary-deep) 0%, #991525 50%, var(--primary-deep) 100%)',
+          borderTop: '1px solid rgba(245, 200, 76, 0.32)',
+        }}
+      >
+        <div className="flex items-center gap-3 shrink-0">
+          <img src="/dooh-logo-transparent-53521624.png" alt="ضوح | Dooh Cafe" className="h-5 w-auto" style={{ filter: logoFilter }} />
+          <span className="text-[12px] font-bold" style={{ color: mutedText }}>© {year}</span>
+        </div>
+        <nav className="flex items-center gap-2" aria-label="روابط الفوتر">
+          {CATEGORIES.map((cat, idx) => catBtn(cat, idx))}
+          <button
+            type="button"
+            onClick={onOpenGrid}
+            onMouseEnter={() => setHovered('grid')}
+            onMouseLeave={() => setHovered('')}
+            className="rounded-full px-3.5 py-1.5 text-[13px] font-extrabold border-0 cursor-pointer transition-all duration-200"
+            style={{ color: '#FFE29A', background: hovered === 'grid' ? 'rgba(245,200,76,0.22)' : 'rgba(245,200,76,0.12)' }}
+          >
+            القائمة كاملة
+          </button>
+        </nav>
+        <div className="hidden lg:block text-[13px] font-extrabold shrink-0" style={{ color: '#FFE29A' }}>
+          🎄 ميلاد مجيد وكل سنة وأنتم طيبين
+        </div>
+      </footer>
+    )
+  }
+
+  return (
+    <footer
+      className="relative overflow-hidden rounded-[28px] px-5 pt-6 pb-5 md:px-8 md:pt-7 md:pb-6"
+      style={{
+        background: dark
+          ? 'linear-gradient(145deg, #9E1624 0%, var(--primary-deep) 100%)'
+          : 'linear-gradient(145deg, #FFF7EA 0%, #FCEBE6 100%)',
+        border: dark ? '1px solid rgba(245, 200, 76, 0.26)' : '1px solid rgba(185, 28, 44, 0.14)',
+        boxShadow: dark ? '0 16px 32px rgba(20,5,8,0.22)' : '0 12px 28px rgba(37,51,43,0.07)',
+      }}
+    >
+      {/* mini Christmas lights along the top edge */}
+      <div className="pointer-events-none absolute inset-x-5 top-2 flex justify-between" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => {
+          const colors = ['#FF5A5A', '#FFD166', '#4CD97B', '#5BC0EB', '#FF8CC6']
+          const c = colors[i % colors.length]
+          return (
+            <span
+              key={i}
+              className="bulb-twinkle block h-[7px] w-[5px] rounded-full"
+              style={{ background: c, boxShadow: `0 0 8px 1px ${c}88`, animationDelay: `${(i * 0.31 % 2.2).toFixed(2)}s` }}
+            />
+          )
+        })}
+      </div>
+
+      <div className="mt-2 flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <div className="relative inline-block">
+            <img src="/dooh-logo-transparent-53521624.png" alt="ضوح | Dooh Cafe" className="h-9 w-auto block" style={{ filter: logoFilter }} />
+            <SantaHat
+              className="absolute"
+              style={{ width: 28, left: -6, top: -12, transform: 'rotate(-12deg)', transformOrigin: '50% 80%' }}
+            />
+          </div>
+          <div className="text-[12px] md:text-[13px] font-bold leading-snug" style={{ color: mutedText }}>
+            قهوة مختصة ومخبوزات طازة كل يوم
+          </div>
+        </div>
+        <div className="rounded-full px-3 py-1 text-[12px] font-extrabold" style={{ color: '#FFE29A', background: dark ? 'rgba(255,255,255,0.12)' : 'rgba(185,28,44,0.1)' }}>
+          🎄 كل سنة وأنتم طيبين
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div className="mb-2 text-[12px] font-black tracking-wide" style={{ color: dark ? '#FFE29A' : 'var(--primary)' }}>الأقسام</div>
+          <div className="flex flex-wrap gap-2">{CATEGORIES.map((cat, idx) => catBtn(cat, idx))}</div>
+        </div>
+        <div>
+          <div className="mb-2 text-[12px] font-black tracking-wide" style={{ color: dark ? '#FFE29A' : 'var(--primary)' }}>روابط سريعة</div>
+          <div className="flex flex-wrap items-center gap-2">
+            {showGridLink && (
+              <button
+                type="button"
+                onClick={onOpenGrid}
+                className="rounded-full px-3.5 py-1.5 text-[13px] font-extrabold border-0 cursor-pointer transition-opacity hover:opacity-90"
+                style={{ color: '#25332B', background: 'var(--signature)' }}
+              >
+                القائمة كاملة
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onGoHome}
+              onMouseEnter={() => setHovered('home')}
+              onMouseLeave={() => setHovered('')}
+              className="rounded-full px-3.5 py-1.5 text-[13px] font-extrabold border-0 cursor-pointer transition-all duration-200"
+              style={{ color: linkColor, background: hovered === 'home' ? chipHoverBg : chipBg }}
+            >
+              الرئيسية
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5 pt-4 flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold" style={{ borderTop: dark ? '1px solid rgba(255,255,255,0.14)' : '1px solid rgba(185,28,44,0.12)', color: mutedText }}>
+        <span>© {year} ضوح | Dooh Cafe — جميع الحقوق محفوظة</span>
+        <span>صُنع بكل حب لموسم الأعياد ✨</span>
+      </div>
+    </footer>
+  )
+}
+
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -265,6 +410,8 @@ export default function App() {
   // DOM refs for direct spring-driven updates (matches reference behavior)
   const homeRef = useRef(null)
   const homeTitleRef = useRef(null)
+  const mobileHomeListRef = useRef(null)
+  const homeFooterRef = useRef(null)
   const panesWrapRef = useRef(null)
   const paneRefs = useRef([])
   const paneHeadRefs = useRef([])
@@ -442,7 +589,7 @@ export default function App() {
       // HOME
       const homeEl = homeRef.current
       const titleEl = homeTitleRef.current
-      if (homeEl && titleEl) {
+      if (homeEl) {
         if (openVal >= 0.995) {
           homeEl.style.visibility = 'hidden'
         } else {
@@ -455,8 +602,14 @@ export default function App() {
           const weights = S.panes.map((s) => s.x)
           const totalW = weights.reduce((a, b) => a + b, 0)
           const t = clamp(openVal * 1.15, 0, 1)
-          titleEl.style.transform = `translateY(${-t * 50}px)`
-          titleEl.style.opacity = `${1 - t}`
+          if (titleEl) {
+            titleEl.style.transform = `translateY(${-t * 50}px)`
+            titleEl.style.opacity = `${1 - t}`
+          }
+          if (homeFooterRef.current) {
+            homeFooterRef.current.style.opacity = `${clamp(1 - openVal * 5, 0, 1)}`
+            homeFooterRef.current.style.pointerEvents = openVal > 0.02 ? 'none' : 'auto'
+          }
 
           let rightCursor = padX
           const baseTop = clamp(H * 0.28, 175, 240)
@@ -470,10 +623,10 @@ export default function App() {
             const w = (innerW * weights[idx]) / totalW
             const isSelected = idx === cIdx
             const lift = S.hoverLift[idx].x
-            const bottomPad = lerp(28, 0, openVal) // bottom padding on first screen
+            const bottomPad = lerp(52, 0, openVal) // leave room for desktop footer bar
             const x = isSelected ? lerp(rightCursor, 0, openVal) : rightCursor
             const paneW = isSelected ? lerp(w, W, openVal) : w
-            const paneH = isSelected ? lerp(baseH + lift * 16 - 28, H, openVal) : baseH + lift * 16 - 28
+            const paneH = isSelected ? lerp(baseH + lift * 16 - bottomPad, H, openVal) : baseH + lift * 16 - bottomPad
             const radius = isSelected ? lerp(28, 0, openVal) : 28
             const yShift = isSelected ? 0 : openVal * 140
 
@@ -481,7 +634,7 @@ export default function App() {
             pane.style.bottom = `${bottomPad}px`
             pane.style.width = `${paneW}px`
             pane.style.height = `${paneH}px`
-            pane.style.borderRadius = `${radius}px ${radius}px 0 0`
+            pane.style.borderRadius = `${radius}px ${radius}px 0 ${radius}px`
             pane.style.transform = `translateY(${yShift}px)`
             pane.style.opacity = isSelected ? '1' : `${clamp(1 - openVal * 1.6, 0, 1)}`
             pane.style.zIndex = isSelected && openVal > 0.01 ? '5' : '3'
@@ -561,6 +714,91 @@ export default function App() {
   }, [search])
 
   const orderEntries = Object.values(cart)
+  const inFlowTopbar = isMobile && view === 'home' && !searchOpen && !gridOpen && !orderOpen
+
+  const topbar = (
+    <header
+      id="topbar"
+      className={inFlowTopbar
+        ? 'relative w-full h-[76px] shrink-0 px-5 flex items-center justify-between pointer-events-none'
+        : 'fixed top-0 left-0 right-0 h-[76px] px-5 md:px-9 flex items-center justify-between z-[60] pointer-events-none'}
+    >
+      <div className="flex items-center gap-3 md:gap-7 pointer-events-auto">
+        {view === 'detail' && (
+          <button
+            onClick={goHome}
+            className="md:hidden grid h-10 w-10 place-items-center rounded-full border-0 cursor-pointer"
+            style={{ background: 'rgba(52,51,47,0.08)', color: 'var(--neutral)' }}
+            aria-label="رجوع"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        )}
+        <button
+          onClick={() => { goHome(); if (inFlowTopbar) mobileHomeListRef.current?.scrollTo({ top: 0, behavior: 'smooth' }) }}
+          className="brand-btn flex items-center py-1.5 bg-transparent border-0 cursor-pointer transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97]"
+          aria-label="العودة للرئيسية"
+        >
+          <span className="relative inline-flex items-center">
+            <img
+              src="/dooh-logo-transparent-53521624.png"
+              alt="ضوح | Dooh Cafe"
+              className="block h-8 md:h-9 w-auto transition-[filter] duration-300"
+              style={{ filter: isDarkTheme ? 'brightness(0) invert(0.96) sepia(0.08) saturate(0.4)' : 'none' }}
+            />
+            <SantaHat
+              className="absolute"
+              style={{ width: 38, left: '-8%', top: '-14px', transform: 'rotate(-12deg)', transformOrigin: '50% 80%' }}
+            />
+          </span>
+        </button>
+        <nav className={`hidden md:flex items-center gap-2 transition-all duration-300 ${view === 'detail' && !orderOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-1.5 pointer-events-none'}`} aria-label="التصنيفات">
+          {CATEGORIES.map((c, idx) => (
+            <button
+              key={c.id}
+              onClick={() => openCategory(idx, 0)}
+              className="bg-transparent border-0 font-inherit text-[16px] font-bold px-3.5 py-1.5 rounded-full cursor-pointer transition-colors"
+              style={{ color: idx === catIdx ? 'var(--primary)' : 'rgba(37,51,43,0.55)', background: idx === catIdx ? 'rgba(185,28,44,0.12)' : 'transparent' }}
+            >
+              {c.name}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <div className="flex items-center gap-2.5 pointer-events-auto">
+        <button
+          onClick={() => { closeOverlays(); setOrderOpen(true) }}
+          className="relative h-[42px] px-[18px] rounded-full border-0 font-inherit text-[15px] font-extrabold flex items-center gap-2 cursor-pointer shadow-[0_6px_20px_rgba(52,51,47,0.18)] transition-all duration-200"
+          style={{ background: 'var(--signature)', color: 'var(--neutral)', transform: cartCount > 0 ? 'scale(1)' : 'scale(0)', opacity: cartCount > 0 ? 1 : 0, pointerEvents: cartCount > 0 ? 'auto' : 'none' }}
+          aria-label="طلبي"
+        >
+          <SantaHat
+            className="absolute"
+            style={{ width: 28, left: -2, top: -12, transform: 'rotate(-14deg)', transformOrigin: '50% 80%' }}
+          />
+          <span>طلبي</span>
+          <span className="min-w-[22px] h-[22px] px-1.5 rounded-full grid place-items-center text-[13px] font-extrabold" style={{ background: 'var(--primary)', color: 'var(--near-white)' }}>{cartCount}</span>
+        </button>
+        <button
+          onClick={() => { closeOverlays(); setGridOpen(true) }}
+          className="w-11 h-11 rounded-full border-0 bg-transparent grid place-items-center cursor-pointer transition-all duration-200 hover:scale-[1.06] active:scale-[0.94]"
+          style={{ color: isDarkTheme ? 'var(--near-white)' : 'var(--neutral)' }}
+          aria-label="القائمة كاملة" title="القائمة كاملة"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.2" /><rect x="13" y="3" width="8" height="8" rx="2.2" /><rect x="3" y="13" width="8" height="8" rx="2.2" /><rect x="13" y="13" width="8" height="8" rx="2.2" /></svg>
+        </button>
+        <button
+          onClick={() => { closeOverlays(); setSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 120) }}
+          className="w-11 h-11 rounded-full border-0 bg-transparent grid place-items-center cursor-pointer transition-all duration-200 hover:scale-[1.06] active:scale-[0.94]"
+          style={{ color: isDarkTheme ? 'var(--near-white)' : 'var(--neutral)' }}
+          aria-label="بحث" title="بحث"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.2" y2="16.2" /></svg>
+        </button>
+      </div>
+    </header>
+  )
 
   return (
     <div id="app" className="relative w-screen h-screen overflow-hidden" style={{ background: 'var(--primary)' }}>
@@ -582,120 +820,67 @@ export default function App() {
         </div>
       )}
 
-      {/* Top bar */}
-      <header id="topbar" className="fixed top-0 left-0 right-0 h-[76px] px-5 md:px-9 flex items-center justify-between z-[60] pointer-events-none">
-        <div className="flex items-center gap-3 md:gap-7 pointer-events-auto">
-          {view === 'detail' && (
-            <button
-              onClick={goHome}
-              className="md:hidden grid h-10 w-10 place-items-center rounded-full border-0 cursor-pointer"
-              style={{ background: 'rgba(52,51,47,0.08)', color: 'var(--neutral)' }}
-              aria-label="رجوع"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          )}
-          <button onClick={goHome} className="brand-btn flex items-center py-1.5 bg-transparent border-0 cursor-pointer transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97]" aria-label="العودة للرئيسية">
-            <span className="relative inline-flex items-center">
-              <img
-                src="/dooh-logo-transparent-53521624.png"
-                alt="ضوح | Dooh Cafe"
-                className="block h-8 md:h-9 w-auto transition-[filter] duration-300"
-                style={{ filter: isDarkTheme ? 'brightness(0) invert(0.96) sepia(0.08) saturate(0.4)' : 'none' }}
-              />
-              <SantaHat
-                className="absolute"
-                style={{ width: 38, left: '-8%', top: '-14px', transform: 'rotate(-12deg)', transformOrigin: '50% 80%' }}
-              />
-            </span>
-          </button>
-          <nav className={`hidden md:flex items-center gap-2 transition-all duration-300 ${view === 'detail' && !orderOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-1.5 pointer-events-none'}`} aria-label="التصنيفات">
-            {CATEGORIES.map((c, idx) => (
-              <button
-                key={c.id}
-                onClick={() => openCategory(idx, 0)}
-                className="bg-transparent border-0 font-inherit text-[16px] font-bold px-3.5 py-1.5 rounded-full cursor-pointer transition-colors"
-                style={{ color: idx === catIdx ? 'var(--primary)' : 'rgba(37,51,43,0.55)', background: idx === catIdx ? 'rgba(185,28,44,0.12)' : 'transparent' }}
-              >
-                {c.name}
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2.5 pointer-events-auto">
-          <button
-            onClick={() => { closeOverlays(); setOrderOpen(true) }}
-            className="relative h-[42px] px-[18px] rounded-full border-0 font-inherit text-[15px] font-extrabold flex items-center gap-2 cursor-pointer shadow-[0_6px_20px_rgba(52,51,47,0.18)] transition-all duration-200"
-            style={{ background: 'var(--signature)', color: 'var(--neutral)', transform: cartCount > 0 ? 'scale(1)' : 'scale(0)', opacity: cartCount > 0 ? 1 : 0, pointerEvents: cartCount > 0 ? 'auto' : 'none' }}
-            aria-label="طلبي"
-          >
-            <SantaHat
-              className="absolute"
-              style={{ width: 28, left: -2, top: -12, transform: 'rotate(-14deg)', transformOrigin: '50% 80%' }}
-            />
-            <span>طلبي</span>
-            <span className="min-w-[22px] h-[22px] px-1.5 rounded-full grid place-items-center text-[13px] font-extrabold" style={{ background: 'var(--primary)', color: 'var(--near-white)' }}>{cartCount}</span>
-          </button>
-          <button
-            onClick={() => { closeOverlays(); setGridOpen(true) }}
-            className="w-11 h-11 rounded-full border-0 bg-transparent grid place-items-center cursor-pointer transition-all duration-200 hover:scale-[1.06] active:scale-[0.94]"
-            style={{ color: isDarkTheme ? 'var(--near-white)' : 'var(--neutral)' }}
-            aria-label="القائمة كاملة" title="القائمة كاملة"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.2" /><rect x="13" y="3" width="8" height="8" rx="2.2" /><rect x="3" y="13" width="8" height="8" rx="2.2" /><rect x="13" y="13" width="8" height="8" rx="2.2" /></svg>
-          </button>
-          <button
-            onClick={() => { closeOverlays(); setSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 120) }}
-            className="w-11 h-11 rounded-full border-0 bg-transparent grid place-items-center cursor-pointer transition-all duration-200 hover:scale-[1.06] active:scale-[0.94]"
-            style={{ color: isDarkTheme ? 'var(--near-white)' : 'var(--neutral)' }}
-            aria-label="بحث" title="بحث"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.2" y2="16.2" /></svg>
-          </button>
-        </div>
-      </header>
+      {/* Top bar (fixed on detail / overlays / desktop; in-flow inside mobile home scroll) */}
+      {!inFlowTopbar && topbar}
       {/* HOME VIEW */}
       <section
         ref={homeRef}
         className="absolute inset-0 z-10 overflow-hidden"
         style={{ background: 'radial-gradient(circle at 20% 10%, #D83446 0%, var(--primary) 62%, var(--primary-deep) 100%)' }}
       >
-        <ChristmasLights />
-        <div
-          ref={homeTitleRef}
-          className="absolute top-[76px] right-5 md:right-9 left-5 md:left-9 z-[2] pointer-events-none md:flex md:items-center md:gap-6"
-          style={{
-            opacity: introDone ? 1 : 0,
-            transition: 'opacity 700ms ease',
-          }}
-        >
-          <h1
-            className="font-black mb-5 md:mb-0 leading-[1.08] tracking-[-0.02em] text-[clamp(30px,8.8vw,34px)] md:text-[clamp(38px,6.2vw,88px)]"
+        {!isMobile && <ChristmasLights />}
+        {!isMobile && (
+          <div
+            ref={homeTitleRef}
+            className="absolute top-[76px] right-9 left-9 z-[2] pointer-events-none flex items-center gap-6"
             style={{
-              color: 'var(--near-white)',
-              textShadow: '0 4px 24px rgba(52, 51, 47, 0.16)',
+              opacity: introDone ? 1 : 0,
+              transition: 'opacity 700ms ease',
             }}
           >
-           إيه مودك النهارده؟
-          </h1>
+            <h1
+              className="font-black mb-0 leading-[1.08] tracking-[-0.02em] text-[clamp(38px,6.2vw,88px)]"
+              style={{
+                color: 'var(--near-white)',
+                textShadow: '0 4px 24px rgba(52, 51, 47, 0.16)',
+              }}
+            >
+              إيه مودك النهارده؟
+            </h1>
 
-          <div className="mt-3 md:mt-0 md:mb-0 inline-flex items-center gap-2.5 rounded-full px-6 py-4 text-[13px] md:text-[15px] font-extrabold leading-snug shrink-0" style={{ color: '#FFE29A', background: 'rgba(255,255,255,0.13)', border: '1px solid rgba(255,226,154,0.28)' }}>
-            <span>🎄</span> ميلاد مجيد وكل سنة وأنتم طيبين
+            <div className="mt-0 mb-0 inline-flex items-center gap-2.5 rounded-full px-6 py-4 text-[15px] font-extrabold leading-snug shrink-0" style={{ color: '#FFE29A', background: 'rgba(255,255,255,0.13)', border: '1px solid rgba(255,226,154,0.28)' }}>
+              <span>🎄</span> ميلاد مجيد وكل سنة وأنتم طيبين
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Mobile home: responsive cards */}
+        {/* Mobile home: single normal scroll flow (header + title hide on scroll) */}
         {isMobile ? (
-          <div className="absolute inset-x-0 bottom-0 top-[198px] z-[3] overflow-y-auto px-4 pb-10 pt-3 no-scrollbar">
-            <p className="mb-4 pr-1 text-[14px] font-bold" style={{ color: 'rgba(255,253,248,0.82)' }}>اختر القسم وابدأ الطلب</p>
+          <div ref={mobileHomeListRef} className="absolute inset-0 z-[3] overflow-y-auto px-4 pb-8 pt-0 no-scrollbar touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+            <div className="relative h-[30px] w-full pointer-events-none -mx-4"><ChristmasLights /></div>
+            {inFlowTopbar && topbar}
+            <div
+              className="px-1 pt-2"
+              style={{ opacity: introDone ? 1 : 0, transition: 'opacity 700ms ease' }}
+            >
+              <h1
+                className="font-black mb-5 leading-[1.08] tracking-[-0.02em] text-[clamp(30px,8.8vw,34px)]"
+                style={{ color: 'var(--near-white)', textShadow: '0 4px 24px rgba(52, 51, 47, 0.16)' }}
+              >
+                إيه مودك النهارده؟
+              </h1>
+              <div className="mt-3 inline-flex items-center gap-2.5 rounded-full px-6 py-4 text-[13px] font-extrabold leading-snug" style={{ color: '#FFE29A', background: 'rgba(255,255,255,0.13)', border: '1px solid rgba(255,226,154,0.28)' }}>
+                <span>🎄</span> ميلاد مجيد وكل سنة وأنتم طيبين
+              </div>
+            </div>
+            <p className="mt-7 mb-4 pr-1 text-[14px] font-bold" style={{ color: 'rgba(255,253,248,0.82)' }}>اختر القسم وابدأ الطلب</p>
             <div className="grid grid-cols-1 gap-5 pb-2">
               {CATEGORIES.map((cat, idx) => (
                 <div key={cat.id} className="relative">
                   <button
                     onClick={() => openCategory(idx, 0)}
                     className="relative flex items-center justify-between overflow-hidden rounded-[28px] text-right min-h-[156px] w-full pr-5 pl-3 py-4 active:scale-[0.985] transition-transform"
-                    style={{ background: cat.paneColor, boxShadow: '0 14px 30px rgba(20,5,8,0.24)' }}
+                    style={{ background: cat.paneColor, boxShadow: '0 14px 30px rgba(20,5,8,0.24)', borderBottomRightRadius: 0 }}
                   >
                     <div className="relative z-[4] flex-1 min-w-0">
                       <div className="text-[32px] min-[400px]:text-[36px] font-black leading-[1.1] whitespace-nowrap" style={{ color: 'var(--neutral)' }}>{cat.name}</div>
@@ -732,7 +917,15 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="h-10" />
+            <div className="mt-10 pb-4">
+              <SiteFooter
+                variant="card"
+                dark
+                onOpenCategory={(i) => openCategory(i, 0)}
+                onOpenGrid={() => { closeOverlays(); setGridOpen(true) }}
+                onGoHome={() => { goHome(); mobileHomeListRef.current?.scrollTo({ top: 0, behavior: 'smooth' }) }}
+              />
+            </div>
           </div>
         ) : (
           <>
@@ -772,8 +965,16 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="absolute bottom-0 left-0 right-0 h-6 md:h-8 z-[4] pointer-events-none" style={{ background: 'linear-gradient(to top, rgba(52,51,47,0.06), transparent)' }} />
           </>
+        )}
+        {!isMobile && (
+          <SiteFooter
+            variant="bar"
+            footerRef={homeFooterRef}
+            onOpenCategory={(i) => openCategory(i, 0)}
+            onOpenGrid={() => { closeOverlays(); setGridOpen(true) }}
+            onGoHome={goHome}
+          />
         )}
       </section>
       {/* DETAIL VIEW (spring-driven, matches reference layout) */}
@@ -987,6 +1188,16 @@ export default function App() {
                 >+</span>
               </button>
             ))}
+          </div>
+          <div className="mt-16">
+            <SiteFooter
+              variant="card"
+              dark={false}
+              showGridLink={false}
+              onOpenCategory={(i) => openCategory(i, 0)}
+              onOpenGrid={() => { closeOverlays(); setGridOpen(true) }}
+              onGoHome={() => goHome()}
+            />
           </div>
         </div>
       </section>
